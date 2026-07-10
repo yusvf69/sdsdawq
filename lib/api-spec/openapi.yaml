@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Islamic Education Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: content
+    description: Learning content
+  - name: learning
+    description: Learning progress and sessions
+  - name: gamification
+    description: XP, levels, achievements, streaks
+  - name: ai
+    description: AI Teacher and Mentor
+  - name: search
+    description: Search across platform
+  - name: dashboard
+    description: Dashboard and analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,622 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # USERS
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # TOPICS / COURSES
+  /topics:
+    get:
+      operationId: getTopics
+      tags: [content]
+      summary: List all topics
+      responses:
+        "200":
+          description: Topics list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Topic"
+
+  /topics/{id}:
+    get:
+      operationId: getTopic
+      tags: [content]
+      summary: Get single topic
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Topic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Topic"
+
+  # STORIES
+  /stories:
+    get:
+      operationId: getStories
+      tags: [content]
+      summary: List stories
+      parameters:
+        - name: topicId
+          in: query
+          schema:
+            type: string
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Stories list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Story"
+
+  /stories/{id}:
+    get:
+      operationId: getStory
+      tags: [content]
+      summary: Get story content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Story
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+
+  # QUIZZES
+  /quizzes:
+    get:
+      operationId: getQuizzes
+      tags: [content]
+      summary: List quizzes
+      parameters:
+        - name: topicId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Quizzes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quiz"
+
+  /quizzes/{id}:
+    get:
+      operationId: getQuiz
+      tags: [content]
+      summary: Get quiz with questions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Quiz
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quiz"
+
+  /quizzes/{id}/submit:
+    post:
+      operationId: submitQuiz
+      tags: [content]
+      summary: Submit quiz answers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizSubmission"
+      responses:
+        "200":
+          description: Quiz result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizResult"
+
+  # FLASHCARDS
+  /flashcard-decks:
+    get:
+      operationId: getFlashcardDecks
+      tags: [content]
+      summary: List flashcard decks
+      parameters:
+        - name: topicId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Flashcard decks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlashcardDeck"
+
+  /flashcard-decks/{id}:
+    get:
+      operationId: getFlashcardDeck
+      tags: [content]
+      summary: Get flashcard deck with cards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Flashcard deck
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashcardDeck"
+
+  /flashcard-decks/{id}/review:
+    post:
+      operationId: reviewFlashcard
+      tags: [content]
+      summary: Submit flashcard review result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FlashcardReview"
+      responses:
+        "200":
+          description: Review recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # PODCASTS
+  /podcasts:
+    get:
+      operationId: getPodcasts
+      tags: [content]
+      summary: List podcasts
+      parameters:
+        - name: topicId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Podcasts list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Podcast"
+
+  /podcasts/{id}:
+    get:
+      operationId: getPodcast
+      tags: [content]
+      summary: Get podcast episode
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Podcast
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Podcast"
+
+  # LEARNING PROGRESS
+  /learning/progress:
+    get:
+      operationId: getLearningProgress
+      tags: [learning]
+      summary: Get learner's overall progress
+      responses:
+        "200":
+          description: Learning progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningProgress"
+
+  /learning/sessions:
+    post:
+      operationId: createLearningSession
+      tags: [learning]
+      summary: Record a learning session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LearningSessionInput"
+      responses:
+        "201":
+          description: Session recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningSession"
+
+  /learning/mastery:
+    get:
+      operationId: getMastery
+      tags: [learning]
+      summary: Get topic mastery levels
+      responses:
+        "200":
+          description: Mastery levels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopicMastery"
+
+  /learning/continue:
+    get:
+      operationId: getContinueLearning
+      tags: [learning]
+      summary: Get items to continue learning
+      responses:
+        "200":
+          description: Continue learning items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContinueLearningItem"
+
+  /learning/due-flashcards:
+    get:
+      operationId: getDueFlashcards
+      tags: [learning]
+      summary: Get flashcards due for review today
+      responses:
+        "200":
+          description: Due flashcards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Flashcard"
+
+  # GAMIFICATION
+  /gamification/profile:
+    get:
+      operationId: getGamificationProfile
+      tags: [gamification]
+      summary: Get learner's gamification profile (XP, level, streak)
+      responses:
+        "200":
+          description: Gamification profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GamificationProfile"
+
+  /gamification/achievements:
+    get:
+      operationId: getAchievements
+      tags: [gamification]
+      summary: Get all achievements (earned and locked)
+      responses:
+        "200":
+          description: Achievements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Achievement"
+
+  /gamification/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [gamification]
+      summary: Get XP leaderboard
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [weekly, monthly, all_time]
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /gamification/streak:
+    get:
+      operationId: getStreak
+      tags: [gamification]
+      summary: Get current streak info
+      responses:
+        "200":
+          description: Streak info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakInfo"
+
+  # AI TEACHER
+  /ai/chat:
+    post:
+      operationId: sendAiMessage
+      tags: [ai]
+      summary: Send message to AI Teacher
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiMessageInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiMessage"
+
+  /ai/conversations:
+    get:
+      operationId: getAiConversations
+      tags: [ai]
+      summary: Get AI chat conversation history
+      responses:
+        "200":
+          description: Conversation history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiMessage"
+
+  # SEARCH
+  /search:
+    get:
+      operationId: search
+      tags: [search]
+      summary: Search across platform content
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [all, stories, quizzes, flashcards, podcasts, topics]
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResults"
+
+  # DASHBOARD
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary with stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent learning activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/recommendations:
+    get:
+      operationId: getRecommendations
+      tags: [dashboard]
+      summary: Get personalized content recommendations
+      responses:
+        "200":
+          description: Recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContentRecommendation"
+
+  /dashboard/daily-goal:
+    get:
+      operationId: getDailyGoal
+      tags: [dashboard]
+      summary: Get today's learning goal progress
+      responses:
+        "200":
+          description: Daily goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyGoal"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +662,729 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    # AUTH
+    RegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+          minLength: 8
+        name:
+          type: string
+        language:
+          type: string
+          default: ar
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    # USER
+    User:
+      type: object
+      required: [id, email, name, role, level, xp, createdAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [learner, teacher, parent, admin]
+        level:
+          type: integer
+        xp:
+          type: integer
+        streak:
+          type: integer
+        language:
+          type: string
+        bio:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        avatarUrl:
+          type: string
+        bio:
+          type: string
+        language:
+          type: string
+        dailyGoalMinutes:
+          type: integer
+
+    # CONTENT
+    Topic:
+      type: object
+      required: [id, title, titleAr, description, icon, color, contentCount, difficulty]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+        contentCount:
+          type: integer
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        masteryPercent:
+          type: ["integer", "null"]
+
+    Story:
+      type: object
+      required: [id, title, titleAr, topicId, topicTitle, difficulty, readTimeMin, content, excerpt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        titleAr:
+          type: string
+        topicId:
+          type: string
+        topicTitle:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        readTimeMin:
+          type: integer
+        content:
+          type: string
+        contentAr:
+          type: string
+        excerpt:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        xpReward:
+          type: integer
+        isCompleted:
+          type: ["boolean", "null"]
+
+    Quiz:
+      type: object
+      required: [id, title, titleAr, topicId, topicTitle, difficulty, questionCount, timeMinutes, xpReward]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        titleAr:
+          type: string
+        topicId:
+          type: string
+        topicTitle:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        questionCount:
+          type: integer
+        timeMinutes:
+          type: integer
+        xpReward:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+        bestScore:
+          type: ["integer", "null"]
+
+    QuizQuestion:
+      type: object
+      required: [id, question, options, type]
+      properties:
+        id:
+          type: string
+        question:
+          type: string
+        questionAr:
+          type: string
+        type:
+          type: string
+          enum: [mcq, true_false, fill_blank]
+        options:
+          type: array
+          items:
+            type: string
+        correctIndex:
+          type: ["integer", "null"]
+        explanation:
+          type: ["string", "null"]
+
+    QuizSubmission:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          items:
+            type: object
+            required: [questionId, selectedIndex]
+            properties:
+              questionId:
+                type: string
+              selectedIndex:
+                type: integer
+
+    QuizResult:
+      type: object
+      required: [score, total, xpEarned, passed, correctAnswers, feedback]
+      properties:
+        score:
+          type: integer
+        total:
+          type: integer
+        xpEarned:
+          type: integer
+        passed:
+          type: boolean
+        correctAnswers:
+          type: integer
+        feedback:
+          type: string
+
+    FlashcardDeck:
+      type: object
+      required: [id, title, titleAr, topicId, topicTitle, cardCount, dueCount]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        titleAr:
+          type: string
+        topicId:
+          type: string
+        topicTitle:
+          type: string
+        cardCount:
+          type: integer
+        dueCount:
+          type: integer
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Flashcard"
+
+    Flashcard:
+      type: object
+      required: [id, deckId, front, back, type]
+      properties:
+        id:
+          type: string
+        deckId:
+          type: string
+        front:
+          type: string
+        frontAr:
+          type: string
+        back:
+          type: string
+        backAr:
+          type: string
+        type:
+          type: string
+          enum: [basic, cloze, qa, reverse]
+        masteryLevel:
+          type: integer
+        dueDate:
+          type: ["string", "null"]
+
+    FlashcardReview:
+      type: object
+      required: [cardId, rating]
+      properties:
+        cardId:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+
+    Podcast:
+      type: object
+      required: [id, title, titleAr, topicId, topicTitle, durationMin, description, episodeNumber]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        titleAr:
+          type: string
+        topicId:
+          type: string
+        topicTitle:
+          type: string
+        durationMin:
+          type: integer
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        episodeNumber:
+          type: integer
+        audioUrl:
+          type: ["string", "null"]
+        transcript:
+          type: ["string", "null"]
+        xpReward:
+          type: integer
+        isListened:
+          type: ["boolean", "null"]
+
+    # LEARNING
+    LearningProgress:
+      type: object
+      required: [totalXp, level, streakDays, topicsStarted, topicsCompleted, storiesRead, quizzesCompleted, flashcardsReviewed, minutesLearned]
+      properties:
+        totalXp:
+          type: integer
+        level:
+          type: integer
+        levelTitle:
+          type: string
+        levelTitleAr:
+          type: string
+        xpToNextLevel:
+          type: integer
+        streakDays:
+          type: integer
+        topicsStarted:
+          type: integer
+        topicsCompleted:
+          type: integer
+        storiesRead:
+          type: integer
+        quizzesCompleted:
+          type: integer
+        flashcardsReviewed:
+          type: integer
+        minutesLearned:
+          type: integer
+        weeklyActivity:
+          type: array
+          items:
+            type: object
+            required: [date, minutes]
+            properties:
+              date:
+                type: string
+              minutes:
+                type: integer
+
+    LearningSessionInput:
+      type: object
+      required: [contentType, contentId, durationMinutes]
+      properties:
+        contentType:
+          type: string
+          enum: [story, quiz, flashcard, podcast, ai_teacher]
+        contentId:
+          type: string
+        durationMinutes:
+          type: integer
+        xpEarned:
+          type: integer
+
+    LearningSession:
+      type: object
+      required: [id, contentType, contentId, durationMinutes, xpEarned, createdAt]
+      properties:
+        id:
+          type: string
+        contentType:
+          type: string
+        contentId:
+          type: string
+        durationMinutes:
+          type: integer
+        xpEarned:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    TopicMastery:
+      type: object
+      required: [topicId, topicTitle, topicTitleAr, masteryLevel, masteryPercent, factsLearned, factsMastered]
+      properties:
+        topicId:
+          type: string
+        topicTitle:
+          type: string
+        topicTitleAr:
+          type: string
+        masteryLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        masteryPercent:
+          type: integer
+        factsLearned:
+          type: integer
+        factsMastered:
+          type: integer
+        color:
+          type: string
+        icon:
+          type: string
+
+    ContinueLearningItem:
+      type: object
+      required: [id, type, title, titleAr, topicTitle, progress, lastAccessedAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [story, quiz, flashcard_deck, podcast]
+        title:
+          type: string
+        titleAr:
+          type: string
+        topicTitle:
+          type: string
+        topicColor:
+          type: string
+        progress:
+          type: integer
+        imageUrl:
+          type: ["string", "null"]
+        lastAccessedAt:
+          type: string
+          format: date-time
+
+    # GAMIFICATION
+    GamificationProfile:
+      type: object
+      required: [userId, xp, level, levelTitle, levelTitleAr, xpToNextLevel, streakDays, longestStreak, totalAchievements, rank]
+      properties:
+        userId:
+          type: string
+        xp:
+          type: integer
+        level:
+          type: integer
+        levelTitle:
+          type: string
+        levelTitleAr:
+          type: string
+        xpToNextLevel:
+          type: integer
+        xpCurrentLevel:
+          type: integer
+        streakDays:
+          type: integer
+        longestStreak:
+          type: integer
+        totalAchievements:
+          type: integer
+        rank:
+          type: integer
+        weeklyXp:
+          type: integer
+        monthlyXp:
+          type: integer
+
+    Achievement:
+      type: object
+      required: [id, title, titleAr, description, icon, category, xpReward, isEarned]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        icon:
+          type: string
+        category:
+          type: string
+          enum: [learning, streak, mastery, social, special]
+        xpReward:
+          type: integer
+        isEarned:
+          type: boolean
+        earnedAt:
+          type: ["string", "null"]
+        progress:
+          type: ["integer", "null"]
+        progressTarget:
+          type: ["integer", "null"]
+
+    LeaderboardEntry:
+      type: object
+      required: [rank, userId, name, xp, level, avatarUrl]
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: string
+        name:
+          type: string
+        xp:
+          type: integer
+        level:
+          type: integer
+        avatarUrl:
+          type: ["string", "null"]
+        isCurrentUser:
+          type: ["boolean", "null"]
+
+    StreakInfo:
+      type: object
+      required: [currentStreak, longestStreak, lastActiveDate, streakCalendar]
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        lastActiveDate:
+          type: string
+        streakCalendar:
+          type: array
+          items:
+            type: object
+            required: [date, active]
+            properties:
+              date:
+                type: string
+              active:
+                type: boolean
+
+    # AI
+    AiMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        conversationId:
+          type: ["string", "null"]
+        topicContext:
+          type: ["string", "null"]
+
+    AiMessage:
+      type: object
+      required: [id, role, content, createdAt]
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              reference:
+                type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    # SEARCH
+    SearchResults:
+      type: object
+      required: [query, total, items]
+      properties:
+        query:
+          type: string
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchItem"
+
+    SearchItem:
+      type: object
+      required: [id, type, title, titleAr, topicTitle, excerpt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [story, quiz, flashcard_deck, podcast, topic]
+        title:
+          type: string
+        titleAr:
+          type: string
+        topicTitle:
+          type: string
+        excerpt:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+
+    # DASHBOARD
+    DashboardSummary:
+      type: object
+      required: [userName, xp, level, streakDays, todayMinutes, totalTopics, completedTopics, weeklyXpData, topTopics]
+      properties:
+        userName:
+          type: string
+        xp:
+          type: integer
+        level:
+          type: integer
+        levelTitle:
+          type: string
+        levelTitleAr:
+          type: string
+        xpToNextLevel:
+          type: integer
+        streakDays:
+          type: integer
+        todayMinutes:
+          type: integer
+        dailyGoalMinutes:
+          type: integer
+        totalTopics:
+          type: integer
+        completedTopics:
+          type: integer
+        storiesReadTotal:
+          type: integer
+        quizzesCompletedTotal:
+          type: integer
+        weeklyXpData:
+          type: array
+          items:
+            type: object
+            required: [day, xp]
+            properties:
+              day:
+                type: string
+              xp:
+                type: integer
+        topTopics:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopicMastery"
+
+    ActivityItem:
+      type: object
+      required: [id, type, title, xpEarned, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [story_read, quiz_completed, flashcard_reviewed, podcast_listened, achievement_earned, level_up, streak_milestone]
+        title:
+          type: string
+        titleAr:
+          type: string
+        xpEarned:
+          type: integer
+        topicTitle:
+          type: ["string", "null"]
+        topicColor:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ContentRecommendation:
+      type: object
+      required: [id, type, title, titleAr, topicTitle, reason, difficulty]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [story, quiz, flashcard_deck, podcast]
+        title:
+          type: string
+        titleAr:
+          type: string
+        topicTitle:
+          type: string
+        topicColor:
+          type: string
+        reason:
+          type: string
+        difficulty:
+          type: string
+        xpReward:
+          type: integer
+        imageUrl:
+          type: ["string", "null"]
+
+    DailyGoal:
+      type: object
+      required: [goalMinutes, completedMinutes, progressPercent, activitiesCompleted, isGoalMet]
+      properties:
+        goalMinutes:
+          type: integer
+        completedMinutes:
+          type: integer
+        progressPercent:
+          type: integer
+        activitiesCompleted:
+          type: integer
+        isGoalMet:
+          type: boolean
+        xpEarnedToday:
+          type: integer
